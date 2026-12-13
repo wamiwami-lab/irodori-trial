@@ -28,13 +28,28 @@ jobs:
         run: swift Tools/render_icon.swift
 
       - name: Install XcodeGen
-        run: brew install xcodegen
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+          HOMEBREW_NO_ENV_HINTS: "1"
+        run: command -v xcodegen || brew install xcodegen
 
       - name: Generate project
         run: xcodegen generate
 
+      - name: Cache DerivedData
+        uses: actions/cache@v4
+        with:
+          path: |
+            build/Build
+            build/ModuleCache.noindex
+          key: dd-${{ runner.os }}-${{ runner.arch }}-v1-${{ hashFiles('project.yml', '**/Package.swift') }}-${{ github.sha }}
+          restore-keys: |
+            dd-${{ runner.os }}-${{ runner.arch }}-v1-${{ hashFiles('project.yml', '**/Package.swift') }}-
+
       - name: Build (unsigned, generic iOS device)
         run: |
+          set -o pipefail
           xcodebuild \
             -project IrodoriTrial.xcodeproj \
             -scheme IrodoriTrial \
@@ -42,10 +57,13 @@ jobs:
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             -derivedDataPath build \
+            -showBuildTimingSummary \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
-            clean build
+            build 2>&1 | tee build.log
+          grep -A 40 'Build Timing Summary' build.log || true
+          grep -E 'took [0-9]+ms' build.log | sort -t k -k2 -nr | head -30 || true
 
       - name: Package unsigned IPA
         run: |
@@ -53,10 +71,11 @@ jobs:
           echo "Packaging $APP"
           rm -rf Payload && mkdir Payload
           cp -R "$APP" Payload/
-          zip -r IrodoriTrial-unsigned.ipa Payload
+          zip -q -r -1 IrodoriTrial-unsigned.ipa Payload
           ls -lh IrodoriTrial-unsigned.ipa
 
       - uses: actions/upload-artifact@v4
         with:
           name: IrodoriTrial-unsigned-ipa
           path: IrodoriTrial-unsigned.ipa
+          compression-level: 0
