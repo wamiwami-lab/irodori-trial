@@ -40,7 +40,18 @@ targets:
     type: application
     platform: iOS
     sources:
-      - Sources/IrodoriTrial
+      - path: Sources/IrodoriTrial
+        excludes:
+          # Bundled via the explicit resources entry below, not as a
+          # source-folder member.
+          - Resources/JarvisReferenceB64.txt
+      # Base64 text of the bundled Jarvis reference WAV. Kept out of
+      # Swift source: embedding it as concatenated string literals
+      # (5,377 of them, 608 KB file) exploded type checking and made
+      # CI builds run 17+ minutes. JarvisReference.swift decodes this
+      # resource at runtime.
+      - path: Sources/IrodoriTrial/Resources/JarvisReferenceB64.txt
+        buildPhase: resources
     dependencies:
       - package: IrodoriTTS
         product: IrodoriTTSV5
