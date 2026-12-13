@@ -1,0 +1,45 @@
+# XcodeGen project definition for IrodoriTrial (on-device Jarvis voice trial).
+# Based on the IrodoriV5Trial sample from Corvelis/irodori-tts-coreml v0.3.1
+# (Apache-2.0; see LICENSE and NOTICE).
+# Generate the Xcode project with:  xcodegen generate
+# Requires iOS 18+ (Irodori TTS v5 Core ML model requirement).
+name: IrodoriTrial
+options:
+  bundleIdPrefix: com.yachiyo
+  deploymentTarget:
+    iOS: "18.0"
+packages:
+  IrodoriTTS:
+    url: https://github.com/Corvelis/irodori-tts-coreml.git
+    exactVersion: "0.3.1"
+targets:
+  IrodoriTrial:
+    type: application
+    platform: iOS
+    sources:
+      - Sources/IrodoriTrial
+    dependencies:
+      - package: IrodoriTTS
+        product: IrodoriTTSV5
+    info:
+      path: Sources/IrodoriTrial/Info.plist
+      properties:
+        # ASCII only: Japanese display names are rejected by SideStore
+        # Apple registration (verified with the camera app).
+        CFBundleDisplayName: IrodoriTrial
+        UILaunchStoryboardName: ""
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+    settings:
+      base:
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon-iOS
+        PRODUCT_BUNDLE_IDENTIFIER: com.yachiyo.irodoritrial
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Manual
