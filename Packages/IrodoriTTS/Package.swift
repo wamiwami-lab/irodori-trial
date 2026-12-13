@@ -20,9 +20,14 @@ let package = Package(
         .library(name: "IrodoriTTSV5", targets: ["IrodoriTTSV5"]),
     ],
     targets: [
-        .target(name: "IrodoriModelFiles"),
+        // unsafeFlags -Onone: trial app, CI build speed over optimization
+        // (Release clean build took 12+ min). Core ML inference dominates
+        // runtime. Local-path package only, so unsafeFlags is acceptable.
+        .target(name: "IrodoriModelFiles",
+                swiftSettings: [.unsafeFlags(["-Onone"])]),
         .target(name: "IrodoriTTSV5", dependencies: ["IrodoriModelFiles"],
                 linkerSettings: [.linkedFramework("Accelerate"), .linkedFramework("AVFoundation"),
-                                 .linkedFramework("CoreML")]),
+                                 .linkedFramework("CoreML")],
+                swiftSettings: [.unsafeFlags(["-Onone"])]),
     ]
 )
