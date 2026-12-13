@@ -26,8 +26,8 @@ let package = Package(
         .target(name: "IrodoriModelFiles",
                 swiftSettings: [.unsafeFlags(["-Onone"])]),
         .target(name: "IrodoriTTSV5", dependencies: ["IrodoriModelFiles"],
+                swiftSettings: [.unsafeFlags(["-Onone"])],
                 linkerSettings: [.linkedFramework("Accelerate"), .linkedFramework("AVFoundation"),
-                                 .linkedFramework("CoreML")],
-                swiftSettings: [.unsafeFlags(["-Onone"])]),
+                                 .linkedFramework("CoreML")]),
     ]
 )
