@@ -9,9 +9,10 @@ options:
   deploymentTarget:
     iOS: "18.0"
 packages:
+  # Vendored local copy of upstream v0.3.1 (V5 product only) with a one-line
+  # patch for Xcode 26.3 / Swift 6.2.4. See Packages/IrodoriTTS/Package.swift.
   IrodoriTTS:
-    url: https://github.com/Corvelis/irodori-tts-coreml.git
-    exactVersion: "0.3.1"
+    path: Packages/IrodoriTTS
 targets:
   IrodoriTrial:
     type: application
